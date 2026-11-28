@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ChronoReel Avatar Studio — 30–60 Min AI Video & Avatar Builder</title>
+<style>
+  :root {
+    --bg: #070a12;
+    --panel: #0e1525;
+    --panel-2: #162038;
+    --border: #253556;
+    --primary: #3b82f6;
+    --violet: #8b5cf6;
+    --emerald: #10b981;
+    --gold: #f59e0b;
+    --cyan: #38bdf8;
+    --rose: #f43f5e;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  .app {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #8b5cf6, #10b981);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 900; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .metrics { display: flex; gap: 8px; flex-wrap: wrap; }
+  .metric-pill {
+    background: #080c16;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--cyan);
+  }
+  .metric-pill.gold { color: var(--gold); }
+  .metric-pill.green { color: var(--emerald); }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .grid-main { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .card h2, .card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 900; }
+  .sub { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: #070b14;
+    border: 1px solid #2b3c60;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-blue { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+  .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
+  .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #090d16; }
+  .btn-dark { background: var(--panel-2); border: 1px solid var(--border); }
+
+  /* Avatar Stage */
+  .monitor {
+    background: #060911;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+  }
+  .monitor-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  canvas#avatar-canvas {
+    width: 100%;
+    height: 220px;
+    border-radius: 10px;
+    background: #0b1222;
+    display: block;
+  }
+  .script-box {
+    margin-top: 8px;
+    background: #0c1324;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #e2e8f0;
+  }
+  .prompt-out {
+    margin-top: 8px;
+    background: #05080f;
+    border: 1px dashed #334155;
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 12px;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Timeline */
+  .timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .seg-card {
+    background: #080c16;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .seg-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seg-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+  }
+  .seg-dur {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    border: 1px solid var(--emerald);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    display: none;
+    z-index: 99;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">🎭</div>
+      <div>
+        <h1>ChronoReel Avatar Studio</h1>
+        <p>Use Your AI Avatar & Build 30–60 Minute Video Timelines, Scripts & Prompts</p>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="metric-pill" id="m-target">Target: 30 Min</div>
+      <div class="metric-pill gold" id="m-planned">Planned: 00:00</div>
+      <div class="metric-pill green" id="m-avatar">Avatar: Host</div>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <!-- Left: Avatar Setup + 30-60 Min Generator -->
+    <div class="card">
+      <h2>🎭 Avatar & 30–60 Min Video Setup</h2>
+      <p class="sub">Configure your avatar persona, choose a 30–60 minute runtime, and generate timed chapters.</p>
+
+      <div class="form-grid">
+        <div>
+          <label for="av-name">Avatar Name</label>
+          <input type="text" id="av-name" value="Nova Host">
+        </div>
+        <div>
+          <label for="av-style">Avatar Style / Outfit</label>
+          <select id="av-style">
+            <option value="sleek studio hoodie & headset, warm rim light">Creator Hoodie</option>
+            <option value="sharp modern blazer, crisp studio lighting">Executive Host</option>
+            <option value="stylized 3D character avatar, vibrant neon accent">3D Stylized Avatar</option>
+          </select>
+        </div>
+        <div>
+          <label for="av-mode">Avatar Screen Mode</label>
+          <select id="av-mode">
+            <option value="picture-in-picture host over visual scenes">PiP Host + Scenes</option>
+            <option value="full-frame talking avatar presenter">Full-Frame Avatar</option>
+            <option value="split-screen avatar + b-roll">Split Screen</option>
+          </select>
+        </div>
+        <div>
+          <label for="cfg-runtime">Video Length (30–60 Min)</label>
+          <select id="cfg-runtime">
+            <option value="30" selected>30 Minutes (6 Chapters × 5m)</option>
+            <option value="45">45 Minutes (9 Chapters × 5m)</option>
+            <option value="60">60 Minutes (10 Chapters × 6m)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="cfg-visual">Background / B-Roll Visual Style</label>
+          <select id="cfg-visual">
+            <option value="cinematic 4k visuals, smooth camera motion, cohesive lighting">Cinematic 4K</option>
+            <option value="futuristic tech studio & data visuals, clean composition">Tech & Studio</option>
+            <option value="calm atmospheric landscapes, slow camera drift">Calm / Ambient</option>
+          </select>
+        </div>
+        <div>
+          <label for="cfg-aspect">Aspect Ratio</label>
+          <select id="cfg-aspect">
+            <option value="16:9 widescreen" selected>16:9 YouTube Widescreen</option>
+            <option value="9:16 vertical">9:16 Vertical</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="cfg-topic">Main Video Topic / Script Premise</label>
+        <textarea id="cfg-topic" placeholder="e.g. Complete Guide to Building AI Workflows, Storytelling & Long-Form Content..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-blue" id="btn-gen-long">⚡ Generate 30–60m Avatar Video Plan</button>
+        <button class="btn btn-green" id="btn-add-seg">+ Add Chapter</button>
+        <button class="btn btn-gold" id="btn-export-all">⬇️ Export Plan (.TXT)</button>
+      </div>
+    </div>
+
+    <!-- Right: Live Avatar Stage + Prompt Inspector -->
+    <div class="card">
+      <h3>🖥️ Live Avatar Stage & Chapter Prompt</h3>
+      <p class="sub">Preview your avatar speaking/animating across chapters and copy prompts for generation.</p>
+
+      <div class="monitor">
+        <div class="monitor-top">
+          <span id="stage-ch">Chapter 1</span>
+          <span style="color:var(--gold);" id="stage-span">00:00 – 05:00</span>
+        </div>
+        <canvas id="avatar-canvas" width="480" height="220"></canvas>
+        <div class="script-box">
+          <strong>Avatar Script:</strong> <span id="stage-script">Click Generate to build your chapters.</span>
+        </div>
+        <div class="prompt-out" id="stage-prompt">No chapter selected.</div>
+        <div class="btn-row">
+          <button class="btn btn-green" id="btn-talk-toggle">🎙️ Animate Avatar</button>
+          <button class="btn btn-dark" id="btn-prev">◀ Prev</button>
+          <button class="btn btn-dark" id="btn-next">Next ▶</button>
+          <button class="btn btn-gold" id="btn-copy">📋 Copy Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter Timeline -->
+  <div class="card">
+    <h3>📑 30–60 Minute Chapter Timeline</h3>
+    <p class="sub">Inspect each timed chapter, avatar delivery notes, and visual generation prompt.</p>
+    <div class="timeline-list" id="timeline"></div>
+  </div>
+</div>
+
+<div id="toast">Ready!</div>
+
+<script>
+(function() {
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = 'none'; }, 2200);
+  }
+
+  function loadJSON(k, fb) {
+    try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; }
+  }
+  function saveJSON(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+
+  let chapters = loadJSON('chronoreel_av_chapters', []);
+  let selIdx = 0;
+  let speaking = true;
+  let tick = 0;
+
+  function fmtTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function getAvatarInfo() {
+    return {
+      name: document.getElementById('av-name').value.trim() || 'Nova Host',
+      style: document.getElementById('av-style').value,
+      mode: document.getElementById('av-mode').value
+    };
+  }
+
+  function generatePlan() {
+    const mins = Number(document.getElementById('cfg-runtime').value) || 30;
+    const visual = document.getElementById('cfg-visual').value;
+    const aspect = document.getElementById('cfg-aspect').value;
+    const topic = document.getElementById('cfg-topic').value.trim() || 'Deep-Dive Long-Form Video Series';
+    const av = getAvatarInfo();
+
+    const count = mins === 60 ? 10 : (mins === 45 ? 9 : 6);
+    const secEach = Math.round((mins * 60) / count);
+
+    const beats = [
+      'Opening Hook & Big Picture',
+      'Core Foundations Explained',
+      'Step-by-Step Breakdown',
+      'Practical Examples & Demos',
+      'Common Mistakes to Avoid',
+      'Pro Workflow & Optimization',
+      'Advanced Use Cases',
+      'Case Study & Results',
+      'Future Trends & Strategy',
+      'Summary & Final Takeaway'
+    ];
+
+    const out = [];
+    let cur = 0;
+    for (let i = 0; i < count; i++) {
+      const start = cur;
+      const end = cur + secEach;
+      cur = end;
+      const beat = beats[i % beats.length];
+      out.push({
+        id: Date.now() + i,
+        title: `Chapter ${i + 1}: ${beat}`,
+        startSec: start,
+        endSec: end,
+        durSec: secEach,
+        script: `${av.name} presents "${beat}" on ${topic} (${fmtTime(start)} to ${fmtTime(end)}).`,
+        prompt: `Avatar "${av.name}" (${av.style}) in ${av.mode}, scene: ${topic} — ${beat}, ${visual}, ${aspect}`
+      });
+    }
+
+    chapters = out;
+    selIdx = 0;
+    saveJSON('chronoreel_av_chapters', chapters);
+    renderAll();
+    toast(`⚡ Generated ${count} chapters (${mins} min) with ${av.name}!`);
+  }
+
+  function updateBadges() {
+    const mins = Number(document.getElementById('cfg-runtime').value) || 30;
+    const totalSec = chapters.reduce((a, b) => a + b.durSec, 0);
+    const av = getAvatarInfo();
+    document.getElementById('m-target').textContent = `Target: ${mins} Min`;
+    document.getElementById('m-planned').textContent = `Planned: ${fmtTime(totalSec)}`;
+    document.getElementById('m-avatar').textContent = `Avatar: ${av.name}`;
+  }
+
+  function renderStageMeta() {
+    if (!chapters.length) {
+      document.getElementById('stage-ch').textContent = 'No Chapters';
+      document.getElementById('stage-span').textContent = '00:00 – 00:00';
+      document.getElementById('stage-script').textContent = 'Generate a 30–60 minute plan to begin.';
+      document.getElementById('stage-prompt').textContent = 'No chapter selected.';
+      return;
+    }
+    selIdx = Math.max(0, Math.min(chapters.length - 1, selIdx));
+    const ch = chapters[selIdx];
+    document.getElementById('stage-ch').textContent = ch.title;
+    document.getElementById('stage-span').textContent = `${fmtTime(ch.startSec)} – ${fmtTime(ch.endSec)} (${Math.round(ch.durSec / 60)}m)`;
+    document.getElementById('stage-script').textContent = ch.script;
+    document.getElementById('stage-prompt').textContent = ch.prompt;
+  }
+
+  function renderTimeline() {
+    const box = document.getElementById('timeline');
+    box.innerHTML = '';
+    chapters.forEach((ch, i) => {
+      const card = document.createElement('div');
+      card.className = 'seg-card';
+      card.style.borderColor = i === selIdx ? '#8b5cf6' : '#253556';
+      card.innerHTML = `
+        <div class="seg-head">
+          <div>
+            <span class="seg-badge">${fmtTime(ch.startSec)} – ${fmtTime(ch.endSec)}</span>
+            <strong style="margin-left:6px; font-size:13.5px;">${ch.title}</strong>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="seg-dur">${Math.round(ch.durSec / 60)} min</span>
+            <button class="btn btn-dark pick-btn" style="padding:5px 10px; font-size:11px;">Preview</button>
+          </div>
+        </div>
+        <div style="font-size:12px; color:#cbd5e1;">${ch.script}</div>
+      `;
+      card.querySelector('.pick-btn').addEventListener('click', () => {
+        selIdx = i;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      box.appendChild(card);
+    });
+  }
+
+  function renderAll() {
+    updateBadges();
+    renderStageMeta();
+    renderTimeline();
+  }
+
+  document.getElementById('btn-gen-long').addEventListener('click', generatePlan);
+  document.getElementById('cfg-runtime').addEventListener('change', updateBadges);
+  document.getElementById('av-name').addEventListener('input', updateBadges);
+
+  document.getElementById('btn-add-seg').addEventListener('click', () => {
+    const av = getAvatarInfo();
+    const topic = document.getElementById('cfg-topic').value.trim() || 'Custom Segment';
+    const prevEnd = chapters.length ? chapters[chapters.length - 1].endSec : 0;
+    chapters.push({
+      id: Date.now(),
+      title: `Chapter ${chapters.length + 1}: Custom Avatar Segment`,
+      startSec: prevEnd,
+      endSec: prevEnd + 300,
+      durSec: 300,
+      script: `${av.name} walks through ${topic} in this 5-minute segment.`,
+      prompt: `Avatar "${av.name}" (${av.style}) in ${av.mode}, scene: ${topic}, ${document.getElementById('cfg-visual').value}`
+    });
+    selIdx = chapters.length - 1;
+    saveJSON('chronoreel_av_chapters', chapters);
+    renderAll();
+    toast('+ Added 5-minute avatar chapter');
+  });
+
+  document.getElementById('btn-prev').addEventListener('click', () => {
+    if (!chapters.length) return;
+    selIdx = (selIdx - 1 + chapters.length) % chapters.length;
+    renderAll();
+  });
+
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (!chapters.length) return;
+    selIdx = (selIdx + 1) % chapters.length;
+    renderAll();
+  });
+
+  document.getElementById('btn-talk-toggle').addEventListener('click', function() {
+    speaking = !speaking;
+    this.textContent = speaking ? '🎙️ Animate Avatar' : '⏸ Pause Avatar';
+  });
+
+  document.getElementById('btn-copy').addEventListener('click', () => {
+    const txt = document.getElementById('stage-prompt').textContent;
+    if (!txt) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast('📋 Copied avatar & scene prompt!')).catch(() => toast('Select text to copy'));
+    } else {
+      toast('📋 Prompt ready');
+    }
+  });
+
+  document.getElementById('btn-export-all').addEventListener('click', () => {
+    if (!chapters.length) { toast('Generate a plan first.'); return; }
+    const av = getAvatarInfo();
+    const lines = [
+      'CHRONOREEL AVATAR STUDIO — 30–60 MIN PRODUCTION PLAN',
+      `Avatar: ${av.name} | Style: ${av.style} | Mode: ${av.mode}`,
+      '========================================================',
+      ''
+    ];
+    chapters.forEach(c => {
+      lines.push(`[${fmtTime(c.startSec)} – ${fmtTime(c.endSec)}] ${c.title}`);
+      lines.push(`Avatar Script: ${c.script}`);
+      lines.push(`Generation Prompt: ${c.prompt}`);
+      lines.push('');
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'chronoreel-avatar-studio-plan.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+    toast('⬇️ Exported chronoreel-avatar-studio-plan.txt');
+  });
+
+  // Animated Avatar Canvas
+  const cv = document.getElementById('avatar-canvas');
+  const cx = cv.getContext('2d');
+  setInterval(() => {
+    if (speaking) tick += 0.08;
+    const w = cv.width, h = cv.height;
+    const grad = cx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(1, '#1e1b4b');
+    cx.fillStyle = grad;
+    cx.fillRect(0, 0, w, h);
+
+    const av = getAvatarInfo();
+    const bob = speaking ? Math.sin(tick * 2.2) * 4 : 0;
+    const mouthOpen = speaking ? Math.abs(Math.sin(tick * 5.5)) * 7 + 2 : 2;
+    const ax = w * 0.28, ay = h * 0.56 + bob;
+
+    // Avatar shoulders & head
+    cx.fillStyle = '#3b82f6';
+    cx.beginPath();
+    cx.roundRect(ax - 36, ay + 14, 72, 46, 14);
+    cx.fill();
+
+    cx.fillStyle = '#fde68a';
+    cx.beginPath();
+    cx.arc(ax, ay - 12, 24, 0, Math.PI * 2);
+    cx.fill();
+
+    // Eyes & mouth
+    cx.fillStyle = '#0f172a';
+    cx.beginPath();
+    cx.arc(ax - 8, ay - 15, 3, 0, Math.PI * 2);
+    cx.arc(ax + 8, ay - 15, 3, 0, Math.PI * 2);
+    cx.fill();
+
+    cx.fillStyle = '#ef4444';
+    cx.beginPath();
+    cx.ellipse(ax, ay - 2, 6, mouthOpen * 0.5, 0, 0, Math.PI * 2);
+    cx.fill();
+
+    // Right side chapter & time info
+    const ch = chapters[selIdx];
+    cx.fillStyle = '#f8fafc';
+    cx.font = 'bold 14px system-ui';
+    cx.textAlign = 'left';
+    cx.fillText(av.name, w * 0.48, h * 0.34);
+
+    cx.fillStyle = '#38bdf8';
+    cx.font = '12px system-ui';
+    cx.fillText(ch ? `${fmtTime(ch.startSec)} – ${fmtTime(ch.endSec)}` : '30–60 Min Ready', w * 0.48, h * 0.52);
+
+    cx.fillStyle = '#cbd5e1';
+    cx.font = '11.5px system-ui';
+    const label = ch ? ch.title.slice(0, 34) : 'Generate plan to start';
+    cx.fillText(label, w * 0.48, h * 0.70);
+  }, 35);
+
+  if (!chapters.length) {
+    generatePlan();
+  } else {
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
